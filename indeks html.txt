@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Urutkan Kata Bahasa Inggris</title>
+<style>
+    body {
+        background-color: #001f4d; /* Biru tua */
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+    }
+    .container {
+        background-color: #add8e6; /* Biru muda */
+        margin: 40px auto;
+        padding: 20px;
+        border-radius: 15px;
+        width: 70%;
+        box-shadow: 0 0 15px rgba(0,0,0,0.5);
+    }
+    .word-bank {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 15px;
+    }
+    .word {
+        background-color: white;
+        color: black;
+        margin: 5px;
+        padding: 10px 15px;
+        border-radius: 10px;
+        cursor: grab;
+        font-weight: bold;
+    }
+    textarea {
+        width: 80%;
+        height: 80px;
+        margin-top: 15px;
+        background-color: white;
+        color: black;
+        border: 2px solid #333;
+        border-radius: 10px;
+        font-size: 16px;
+        resize: none;
+    }
+    .buttons {
+        margin-top: 20px;
+    }
+    button {
+        margin: 5px;
+        padding: 10px 15px;
+        border: none;
+        border-radius: 10px;
+        background-color: #004aad;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    button:hover {
+        background-color: #003080;
+    }
+    #feedback {
+        margin-top: 15px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Urutkan Kata Bahasa Inggris</h2>
+    <p id="question-number">Kalimat 1</p>
+
+    <div id="wordBank" class="word-bank"></div>
+    <textarea id="answerArea" placeholder="Tarik kata ke sini..." ondrop="drop(event)" ondragover="allowDrop(event)"></textarea>
+
+    <div class="buttons">
+        <button onclick="checkAnswer()">Hasil</button>
+        <button onclick="resetArea()">Reset</button>
+        <button onclick="prevSentence()">Previous</button>
+        <button onclick="nextSentence()">Next</button>
+    </div>
+    <p id="feedback"></p>
+</div>
+
+<script>
+const sentences = [
+    ["I", "am", "going", "to", "the", "market"],
+    ["I", "will", "go", "to", "the", "mountain"],
+    ["I", "will", "play", "football", "tomorrow"],
+    ["I", "am", "speaking", "english"],
+    ["I", "went", "to", "the", "zoo", "yesterday"]
+];
+
+const correctAnswers = [
+    "I am going to the market",
+    "I will go to the mountain",
+    "I will play football tomorrow",
+    "I am speaking english",
+    "I went to the zoo yesterday"
+];
+
+let currentSentence = 0;
+
+function loadSentence() {
+    const wordBank = document.getElementById("wordBank");
+    const answerArea = document.getElementById("answerArea");
+    const feedback = document.getElementById("feedback");
+    const questionNumber = document.getElementById("question-number");
+
+    // Reset
+    wordBank.innerHTML = "";
+    answerArea.value = "";
+    feedback.innerHTML = "";
+
+    // Update kalimat
+    questionNumber.textContent = "Kalimat " + (currentSentence + 1);
+
+    // Random kata
+    const shuffled = [...sentences[currentSentence]].sort(() => Math.random() - 0.5);
+
+    // Tampilkan kata
+    shuffled.forEach((word, index) => {
+        const span = document.createElement("div");
+        span.textContent = word;
+        span.className = "word";
+        span.draggable = true;
+        span.id = "word" + index;
+        span.ondragstart = drag;
+        wordBank.appendChild(span);
+    });
+}
+
+function allowDrop(ev) {
+    ev.preventDefault();
+}
+
+function drag(ev) {
+    ev.dataTransfer.setData("text", ev.target.id);
+}
+
+function drop(ev) {
+    ev.preventDefault();
+    const data = ev.dataTransfer.getData("text");
+    const wordElement = document.getElementById(data);
+    ev.target.value += (ev.target.value ? " " : "") + wordElement.textContent;
+    wordElement.remove();
+}
+
+function checkAnswer() {
+    const userAnswer = document.getElementById("answerArea").value.trim();
+    const feedback = document.getElementById("feedback");
+    if (userAnswer === correctAnswers[currentSentence]) {
+        feedback.style.color = "green";
+        feedback.textContent = "Hebat jawaban anda benar!";
+    } else {
+        feedback.style.color = "red";
+        feedback.textContent = "Ma’af jawaban anda salah, ulangi lagi.";
+    }
+}
+
+function resetArea() {
+    loadSentence();
+}
+
+function nextSentence() {
+    if (currentSentence < sentences.length - 1) {
+        currentSentence++;
+        loadSentence();
+    }
+}
+
+function prevSentence() {
+    if (currentSentence > 0) {
+        currentSentence--;
+        loadSentence();
+    }
+}
+
+// Load pertama kali
+loadSentence();
+</script>
+
+</body>
+</html>
